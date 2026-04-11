@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimelineMe - 互动应用演示</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 初始登录页 -->
+    <div id="initial-page" class="initial-page">
+        <div class="modal-content login-box" style="border: 1px solid var(--border);">
+            <div style="text-align:center; font-size:48px; margin-bottom:10px;">🍃</div>
+            <h2>欢迎来到 TimelineMe</h2>
+            <p>连接你的过去与未来</p>
+            
+            <!-- 登录选项视图 -->
+            <div id="login-step-1" class="login-options">
+                <button class="login-btn wechat" onclick="showLoginMethod('wechat')">💚 微信扫码登录</button>
+                <button class="login-btn phone" onclick="showLoginMethod('phone')">📱 手机验证码登录</button>
+                <div class="divider"><span>或使用</span></div>
+                <button class="login-btn apple" onclick="showLoginMethod('email')"> Sign in with Apple</button>
+                <button class="login-btn google" onclick="showLoginMethod('email')">G Continue with Google / Email</button>
+            </div>
+            
+            <!-- 微信扫码视图 -->
+            <div id="login-wechat" class="login-form-view" style="display:none; text-align:center;">
+                <p>请使用微信扫一扫（点击二维码模拟扫码）</p>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=TimelineMeLoginMockup" alt="Mock QR" class="mock-qr" onclick="doFinalLogin('微信')">
+                <br>
+                <button class="btn-text" onclick="showLoginStep1()">返回其他方式</button>
+            </div>
+
+            <!-- 手机号验证码视图 -->
+            <div id="login-phone" class="login-form-view" style="display:none; text-align:center;">
+                <input type="text" class="form-control" placeholder="输入手机号" style="margin-bottom:15px;">
+                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                    <input type="text" class="form-control" placeholder="输入验证码">
+                    <button class="btn-primary" style="white-space:nowrap;" onclick="alert('已发送模拟验证码')">获取</button>
+                </div>
+                <button class="btn-primary full-width" onclick="doFinalLogin('手机号')">确认登录</button>
+                <br><br>
+                <button class="btn-text" onclick="showLoginStep1()">返回其他方式</button>
+            </div>
+
+            <!-- 邮箱/三方视图 -->
+            <div id="login-email" class="login-form-view" style="display:none; text-align:center;">
+                <input type="email" class="form-control" placeholder="输入账号/邮箱" style="margin-bottom:15px;">
+                <input type="password" class="form-control" placeholder="输入密码" style="margin-bottom:20px;">
+                <button class="btn-primary full-width" onclick="doFinalLogin('账号密码')">确认登录</button>
+                <br><br>
+                <button class="btn-text" onclick="showLoginStep1()">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" style="display: none;">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">T</div>
+                <div class="brand-name">TimelineMe</div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active" data-target="timeline">
+                    <span class="icon">📅</span>时间轴记忆
+                </div>
+                <div class="nav-item" data-target="chat">
+                    <span class="icon">💬</span>AI 时空分身
+                </div>
+                <div class="nav-item" data-target="video">
+                    <span class="icon">🎬</span>人生成片
+                </div>
+                
+                <div class="nav-item vip-item" onclick="openModal('payment-modal')">
+                    <span class="icon">✨</span>付费与扩容
+                </div>
+            </nav>
+            
+            <div class="user-profile" id="btn-login-modal">
+                <img src="https://picsum.photos/id/64/100/100" alt="Avatar" class="avatar" id="current-user-avatar">
+                <div class="user-info">
+                    <div class="user-name" id="current-user-name">未登录用户</div>
+                    <div class="user-status">已连接云端</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            
+            <!-- 视图：时间轴 -->
+            <section id="view-timeline" class="view active">
+                <header class="view-header">
+                    <h2>我的时间轴</h2>
+                    <div class="header-actions">
+                        <input type="text" id="timeline-search" class="search-box" placeholder="🔍 搜索记忆关键词...">
+                        <button class="btn-primary" onclick="openAddMemory()">+ 添加新记忆</button>
+                    </div>
+                </header>
+                <div class="timeline-container">
+                    <div class="timeline-line"></div>
+                    <!-- 动态生成的数据将挂载到这里 -->
+                    <div id="timeline-list"></div>
+                </div>
+            </section>
+
+            <!-- 视图：AI 时空分身 -->
+            <section id="view-chat" class="view">
+                <div class="chat-layout">
+                    <div class="chat-sidebar">
+                        <h3>选择分身</h3>
+                        <div class="avatar-list">
+                            <div class="avatar-item active">
+                                <div class="avatar-icon age-18">18岁</div>
+                                <div class="avatar-text">
+                                    <h4>18岁的我</h4>
+                                    <p>高考前夕的迷茫与热血...</p>
+                                </div>
+                            </div>
+                            <div class="avatar-item">
+                                <div class="avatar-icon age-22">22岁</div>
+                                <div class="avatar-text">
+                                    <h4>22岁的我</h4>
+                                    <p>大学毕业，初入职场...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-main">
+                        <header class="chat-header">
+                            <div class="chat-title">正在与「18岁的我」对话</div>
+                            <div class="chat-status">已接入 2018 年的历史日记增强 (RAG)</div>
+                        </header>
+                        
+                        <div class="chat-messages" id="chat-messages">
+                            <!-- 默认消息 -->
+                            <div class="message ai">
+                                <div class="bubble">嘿！我是18岁的你。未来的我现在过得好吗？还记得当时我们在日记里写下一定要考上好大学的梦想吗？</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input-area">
+                            <input type="text" id="chat-input" placeholder="和过去的自己说点什么..." autocomplete="off">
+                            <button class="btn-send" id="btn-send">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 视图：人生回顾生成 -->
+            <section id="view-video" class="view">
+                <header class="view-header">
+                    <h2>我的纪录片</h2>
+                    <button class="btn-primary" onclick="generateMockVideo()">一键生成纪录片</button>
+                </header>
+                
+                <div class="video-dashboard">
+                    <div class="video-player-container">
+                        <div class="video-screen" id="video-screen">
+                            <div id="video-placeholder" style="display:flex; flex-direction:column; align-items:center; color:#7f9986;">
+                                <span style="font-size:48px; margin-bottom:15px;">🎬</span>
+                                <p>请在右侧选取片段并生成</p>
+                                <p style="font-size:12px; margin-top:5px; opacity:0.8;">“一键生成”后即可在此处观影</p>
+                            </div>
+                            <video id="real-video" src="video.mp4" style="width:100%; height:100%; object-fit: cover; display:none;" preload="metadata"></video>
+                            <div class="video-overlay" id="video-overlay" style="display:none;">
+                                <h1 id="video-title">《成长轨迹：2018 - 2024》</h1>
+                            </div>
+                            <div class="play-btn-large" id="play-btn" style="display:none;">▶</div>
+                        </div>
+                        <div class="video-controls">
+                            <span class="time">00:00 / 03:45</span>
+                            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                            <span class="settings">⚙️ HD</span>
+                        </div>
+                    </div>
+                    <div class="video-assets-panel">
+                        <h3>选择纪录片生成素材（点击选中/取消）</h3>
+                        <div class="asset-grid" id="video-asset-gallery">
+                            <div class="asset-item selected" onclick="toggleAsset(this)"><video src="video.mp4#t=0.1" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item selected" onclick="toggleAsset(this)"><video src="video.mp4#t=0.8" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item" onclick="toggleAsset(this)"><video src="video.mp4#t=1.5" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item selected" onclick="toggleAsset(this)"><video src="video.mp4#t=2.2" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item" onclick="toggleAsset(this)"><video src="video.mp4#t=2.9" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item" onclick="toggleAsset(this)"><video src="video.mp4#t=3.6" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item selected" onclick="toggleAsset(this)"><video src="video.mp4#t=4.3" preload="metadata"></video><div class="check">✓</div></div>
+                            <div class="asset-item" onclick="toggleAsset(this)"><video src="video.mp4#t=4.9" preload="metadata"></video><div class="check">✓</div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 弹窗模态框区域 -->
+
+    <!-- 1. 登录模态框 -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content login-box">
+            <button class="close-btn" onclick="closeModal('login-modal')">×</button>
+            <h2>登录 TimelineMe</h2>
+            <p>连接你的过去与未来</p>
+            
+            <!-- 登录选项视图 -->
+            <div id="login-step-1" class="login-options">
+                <button class="login-btn wechat" onclick="showLoginMethod('wechat')">💚 微信扫码登录</button>
+                <button class="login-btn phone" onclick="showLoginMethod('phone')">📱 手机验证码登录</button>
+                <div class="divider"><span>或使用</span></div>
+                <button class="login-btn apple" onclick="showLoginMethod('email')"> Sign in with Apple</button>
+                <button class="login-btn google" onclick="showLoginMethod('email')">G Continue with Google / Email</button>
+            </div>
+            
+            <!-- 微信扫码视图 -->
+            <div id="login-wechat" class="login-form-view" style="display:none; text-align:center;">
+                <p>请使用微信扫一扫（点击二维码模拟扫码成功）</p>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=TimelineMeLoginMockup" 
+                     alt="Mock QR" 
+                     class="mock-qr" 
+                     onclick="doFinalLogin('微信')">
+                <br>
+                <button class="btn-text" onclick="showLoginStep1()">返回其他方式</button>
+            </div>
+
+            <!-- 手机号验证码视图 -->
+            <div id="login-phone" class="login-form-view" style="display:none; text-align:center;">
+                <input type="text" class="form-control" placeholder="输入手机号" style="margin-bottom:15px;">
+                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                    <input type="text" class="form-control" placeholder="输入验证码">
+                    <button class="btn-primary" style="white-space:nowrap;" onclick="alert('已发送模拟验证码')">获取验证码</button>
+                </div>
+                <button class="btn-primary full-width" onclick="doFinalLogin('手机号')">确认登录</button>
+                <br><br>
+                <button class="btn-text" onclick="showLoginStep1()">返回其他方式</button>
+            </div>
+
+            <!-- 邮箱/三方视图 -->
+            <div id="login-email" class="login-form-view" style="display:none; text-align:center;">
+                <input type="email" class="form-control" placeholder="输入账号/邮箱" style="margin-bottom:15px;">
+                <input type="password" class="form-control" placeholder="输入密码" style="margin-bottom:20px;">
+                <button class="btn-primary full-width" onclick="doFinalLogin('账号密码')">确认登录</button>
+                <br><br>
+                <button class="btn-text" onclick="showLoginStep1()">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 添加/编辑记忆模态框 -->
+    <div id="add-memory-modal" class="modal-overlay">
+        <div class="modal-content memory-box">
+            <button class="close-btn" onclick="closeModal('add-memory-modal')">×</button>
+            <h2 id="memory-modal-title">记录新的闪光点</h2>
+            
+            <!-- 隐藏字段，用于判断是新增还是编辑 -->
+            <input type="hidden" id="mem-id">
+
+            <div class="form-group row">
+                <div class="half">
+                    <label>发生时间</label>
+                    <input type="datetime-local" id="mem-date" class="form-control" value="2024-05-20T10:00">
+                </div>
+                <div class="half">
+                    <label>当前心情</label>
+                    <select id="mem-mood" class="form-control">
+                        <option>😊 开心</option>
+                        <option>😢 难过</option>
+                        <option>🤩 震撼</option>
+                        <option>🤔 思考</option>
+                        <option>🥱 疲惫</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>回忆主题摘要</label>
+                <input type="text" id="mem-title" class="form-control" placeholder="一句话总结这个记忆...">
+            </div>
+
+            <div class="form-group">
+                <label>回忆文件 (支持图片、视频、音频压缩包)</label>
+                <div class="upload-area">
+                    <span>拖拽文件到这里，或点击选择</span><br>
+                    <small>支持 jpg, mp4, mp3 等格式</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>长文日记 / 备忘录</label>
+                <textarea id="mem-text" class="form-control" rows="4" placeholder="写点什么吧，记录此刻的真实感受..."></textarea>
+            </div>
+            
+            <button class="btn-primary full-width" onclick="submitMemory()">保存到时间轴</button>
+        </div>
+    </div>
+
+    <!-- 3. 支付网关模态框 -->
+    <div id="payment-modal" class="modal-overlay">
+        <div class="modal-content pay-box">
+            <button class="close-btn" onclick="closeModal('payment-modal')">×</button>
+            <h2>升级 TimelineMe Pro</h2>
+            <p style="color:var(--accent); font-weight:bold; margin-top:-5px;">新用户首月免费体验！</p>
+            <p>获取无限次 AI 分身对话与高清视频素材空间</p>
+            
+            <div class="pricing-cards">
+                <div class="price-card" onclick="selectPlan(this)">
+                    <h4>按月订阅</h4>
+                    <div class="p-amount">¥15<span> / 月</span></div>
+                </div>
+                <div class="price-card active" onclick="selectPlan(this)">
+                    <div class="tag">超值推荐</div>
+                    <h4>包年特惠</h4>
+                    <div class="p-amount">¥128<span> / 年</span></div>
+                    <div class="sub-amount">(约合 ¥10.6/月)</div>
+                </div>
+            </div>
+            
+            <div class="pay-methods-title">请选择支付网关完成验资并开通：</div>
+            <div class="pay-methods">
+                <button class="pay-btn alipay" onclick="mockPay('支付宝')"><span class="icon">🟦</span>支付宝快捷支付</button>
+                <button class="pay-btn wechatpay" onclick="mockPay('微信支付')"><span class="icon">🟩</span>微信扫码支付</button>
+                <button class="pay-btn unionpay" onclick="mockPay('银联')"><span class="icon">🟥</span>银联卡 / Apple Pay</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

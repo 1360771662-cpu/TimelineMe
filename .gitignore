@@ -1,0 +1,6 @@
+# 压缩包
+*.zip
+
+# macOS
+__MACOSX/
+.DS_Store
