@@ -22,7 +22,7 @@ function showLoginStep1() {
     document.getElementById('login-email').style.display = 'none';
 }
 function doFinalLogin(method) {
-    document.getElementById('current-user-name').innerText = '张三的宇宙';
+    document.getElementById('current-user-name').innerText = '九儿永不言败';
     document.getElementById('current-user-avatar').src = 'https://picsum.photos/id/1025/100/100';
     
     document.getElementById('initial-page').style.display = 'none';
@@ -50,9 +50,9 @@ let timelineData = [
     {
         id: 7,
         date: "2024-04-10 18:00",
-        title: "批量同步的记忆碎片",
-        meta: "📍 AI 自动汇集 · 心情：🤩",
-        text: "选出了几个最具代表性的微闪光时刻留存到主线记忆里。",
+        title: "秋风飒爽的田间记忆",
+        meta: "📍 田野间 · 心情：😊",
+        text: "第一次在秋天来到了田野间。",
         thumbnails: [
             "video.mp4#t=0.1",
             "video.mp4#t=0.8",
@@ -62,7 +62,7 @@ let timelineData = [
     },
     {
         id: 1,
-        date: "2024-06-15 14:00",
+        date: "2022-06-15 14:00",
         title: "毕业季，终于戴上学士帽了！🎓",
         meta: "📍 北京市 · 心情：😊",
         text: "大学四年一眨眼就结束了，今天的毕业礼非常开心，感谢一直陪伴的室友们，愿我们在更高处相见。",
@@ -101,6 +101,19 @@ let timelineData = [
         image: "https://picsum.photos/id/1011/800/400"
     },
     {
+        id: 8,
+        date: "2018-07-20 18:30",
+        title: "厦门之旅",
+        meta: "📍 厦门 · 心情：🤩",
+        text: "高考后的那场毕业旅行终于成了现实。从鼓浪屿的文艺小巷、环岛路的海风，到中山路步行街的夜色，再到下船后被人潮裹挟着往前走的瞬间，这一天的热闹、松弛和少年感都被装进了同一段回忆里。",
+        images: [
+            "鼓浪屿文艺小巷.jpeg",
+            "环岛路.jpeg",
+            "人挤人.jpeg",
+            "中山路步行街.jpeg"
+        ]
+    },
+    {
         id: 6,
         date: "2018-06-08 17:00",
         title: "高考结束，把书全卖了！",
@@ -110,6 +123,30 @@ let timelineData = [
     }
 ];
 
+function renderTimelineMedia(item) {
+    if (item.thumbnails) {
+        return `<div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">${item.thumbnails.map(t => `<video src="${t}" preload="metadata" style="width:110px; height:80px; object-fit:cover; border-radius:8px; pointer-events:none; background:#000;"></video>`).join('')}</div>`;
+    }
+
+    if (item.images) {
+        return `
+            <div class="timeline-gallery">
+                ${item.images.map(src => `<img src="${src}" class="timeline-gallery-image" alt="${item.title}">`).join('')}
+            </div>
+        `;
+    }
+
+    if (item.isVideo) {
+        return `<video src="${item.media}" class="timeline-image" controls></video>`;
+    }
+
+    if (item.image) {
+        return `<img src="${item.image}" class="timeline-image" alt="${item.title}">`;
+    }
+
+    return '';
+}
+
 function renderTimeline() {
     const container = document.getElementById('timeline-list');
     const keyword = document.getElementById('timeline-search').value.toLowerCase();
@@ -118,7 +155,7 @@ function renderTimeline() {
     let filtered = timelineData.filter(item => 
         item.title.toLowerCase().includes(keyword) || 
         item.text.toLowerCase().includes(keyword)
-    );
+    ).sort((a, b) => new Date(b.date.replace(' ', 'T')) - new Date(a.date.replace(' ', 'T')));
 
     filtered.forEach(item => {
         const html = `
@@ -134,9 +171,7 @@ function renderTimeline() {
                     </div>
                     <div class="timeline-title">${item.title}</div>
                     <div class="timeline-text">${item.text}</div>
-                    ${item.thumbnails ? `<div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">${item.thumbnails.map(t => `<video src="${t}" preload="metadata" style="width:110px; height:80px; object-fit:cover; border-radius:8px; pointer-events:none; background:#000;"></video>`).join('')}</div>` : 
-                      item.isVideo ? `<video src="${item.media}" class="timeline-image" controls></video>` : 
-                      item.image ? `<img src="${item.image}" class="timeline-image">` : ''}
+                    ${renderTimelineMedia(item)}
                     <div class="timeline-meta" style="margin-top: 15px;">${item.meta}</div>
                 </div>
             </div>
@@ -256,6 +291,49 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatInput = document.getElementById('chat-input');
     const btnSend = document.getElementById('btn-send');
     const chatMessages = document.getElementById('chat-messages');
+    const chatTitle = document.querySelector('.chat-title');
+    const chatStatus = document.querySelector('.chat-status');
+    const avatarItems = document.querySelectorAll('.avatar-item');
+    const xiamenPrompt = "我18岁那年的厦门之旅有什么遗憾吗？";
+    const xiamenReplyLines = [
+        "当年只匆匆打卡最美转角、晴天墙，挤在龙头路人潮里吃网红小吃，连日光岩都没敢登顶。",
+        "重来一次，我会赶 7 点首班船上岛，避开 9 点后的人潮，沿着福建路、中华路慢慢走，看老别墅的花砖与拱窗，听巷子里隐约的钢琴声。",
+        "会在菽庄花园坐一下午，看四十四桥伸进海里，听钢琴博物馆的演奏，而不是拍张照就走。",
+        "会登顶日光岩，等一次俯瞰全岛红瓦与碧海的时刻，把鹭岛风光刻进眼里。",
+        "你是否还记得当年下船了人潮人涌的场景？"
+    ];
+    const xiamenCrowdImage = "人挤人.jpeg";
+    const personaConfig = {
+        "18": {
+            title: "正在与「18岁的我」对话",
+            status: "已接入 2018 年的历史日记增强 (RAG)",
+            intro: "嘿！我是18岁的你。未来的我现在过得好吗？还记得当时我们在日记里写下一定要考上好大学的梦想吗？"
+        },
+        "22": {
+            title: "正在与「22岁的我」对话",
+            status: "已接入 2022 年的毕业与实习记忆增强 (RAG)",
+            intro: "22岁的这一年，是把校园的终点真正走成下一段人生起点的一年。"
+        }
+    };
+    const internshipPrompt = "那年毕业后的那个暑假你在做什么？";
+    const internshipPromptCompact = "那年毕业后的那个暑假你在做什么";
+    const internshipReplyLines = [
+        "那年暑假，其实我没有让自己停下来。",
+        "虽然我已经收到了 Dream school 的 offer。",
+        "也准备开始 master 的学习。",
+        "但我还是没有松懈自己。",
+        "我想先锻炼自己。",
+        "也想让自己以后更好地适应职场。",
+        "所以我去投了暑期实习。",
+        "最后通过了层层筛选。",
+        "拿到了实习机会！",
+        {
+            type: "location",
+            name: "国贸大厦",
+            label: "位置"
+        }
+    ];
+    let currentAvatar = "18";
 
     let scriptIndex = 0;
     const aiScript = [
@@ -273,15 +351,157 @@ document.addEventListener("DOMContentLoaded", () => {
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    function handleSend() {
-        if(!chatInput.value.trim()) return;
-        addMessage(chatInput.value.trim(), 'user');
-        chatInput.value = '';
+    function addImageMessage(src, sender, alt) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        msgDiv.innerHTML = `
+            <div class="bubble media-bubble">
+                <img src="${src}" alt="${alt}" class="chat-inline-image">
+            </div>
+        `;
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addLocationMessage(name, sender, label = "位置") {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        msgDiv.innerHTML = `
+            <div class="bubble location-bubble">
+                <div class="location-card">
+                    <div class="location-card-top">
+                        <div class="location-pin">📍</div>
+                        <div class="location-copy">
+                            <div class="location-name">${name}</div>
+                            <div class="location-label">${label}</div>
+                        </div>
+                    </div>
+                    <div class="location-map">
+                        <span class="location-road"></span>
+                        <span class="location-road road-2"></span>
+                        <span class="location-dot"></span>
+                    </div>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message ai typing-message';
+        msgDiv.innerHTML = `
+            <div class="bubble typing-bubble" aria-label="正在输入">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+            </div>
+        `;
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        return msgDiv;
+    }
+
+    function removeTypingIndicator(indicator) {
+        if (indicator && indicator.parentNode) {
+            indicator.parentNode.removeChild(indicator);
+        }
+    }
+
+    function showTypingThen(action, delay = 1000) {
+        const indicator = addTypingIndicator();
         setTimeout(() => {
-            if (aiScript[scriptIndex]) {
-                addMessage(aiScript[scriptIndex++], 'ai');
+            removeTypingIndicator(indicator);
+            action();
+        }, delay);
+    }
+
+    function normalizeChatText(text) {
+        return text.replace(/\s+/g, '');
+    }
+
+    function resetChatWithIntro(avatarKey) {
+        const persona = personaConfig[avatarKey];
+        chatMessages.innerHTML = '';
+        chatTitle.innerText = persona.title;
+        chatStatus.innerText = persona.status;
+        addMessage(persona.intro, 'ai');
+    }
+
+    function sendSequentialAiMessages(lines, onComplete) {
+        function sendNext(index) {
+            if (index >= lines.length) {
+                if (typeof onComplete === 'function') onComplete();
+                return;
+            }
+
+            showTypingThen(() => {
+                const line = lines[index];
+                if (typeof line === 'string') {
+                    addMessage(line, 'ai');
+                } else if (line && line.type === 'location') {
+                    addLocationMessage(line.name, 'ai', line.label);
+                }
+                sendNext(index + 1);
+            });
+        }
+
+        sendNext(0);
+    }
+
+    function isXiamenTravelPrompt(text) {
+        const normalized = normalizeChatText(text);
+        return normalized === normalizeChatText(xiamenPrompt)
+            || (normalized.includes('18岁') && normalized.includes('厦门') && normalized.includes('遗憾'))
+            || (normalized.includes('厦门之旅') && normalized.includes('遗憾'));
+    }
+
+    function isInternshipPrompt(text) {
+        const normalized = normalizeChatText(text);
+        return normalized === normalizeChatText(internshipPrompt)
+            || normalized === normalizeChatText(internshipPromptCompact)
+            || (normalized.includes('毕业后') && normalized.includes('暑假') && normalized.includes('做什么'));
+    }
+
+    avatarItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const avatarKey = item.dataset.avatar;
+            if (!avatarKey || avatarKey === currentAvatar) return;
+
+            avatarItems.forEach(avatar => avatar.classList.remove('active'));
+            item.classList.add('active');
+            currentAvatar = avatarKey;
+            resetChatWithIntro(avatarKey);
+        });
+    });
+
+    function handleSend() {
+        const userText = chatInput.value.trim();
+        if(!userText) return;
+
+        addMessage(userText, 'user');
+        chatInput.value = '';
+
+        setTimeout(() => {
+            if (currentAvatar === "18" && isXiamenTravelPrompt(userText)) {
+                sendSequentialAiMessages(xiamenReplyLines, () => {
+                    showTypingThen(() => {
+                        addImageMessage(`${xiamenCrowdImage}?v=${Date.now()}`, 'ai', '《人挤人》');
+                    });
+                });
+            } else if (currentAvatar === "22" && isInternshipPrompt(userText)) {
+                sendSequentialAiMessages(internshipReplyLines);
+            } else if (currentAvatar === "18" && aiScript[scriptIndex]) {
+                const reply = aiScript[scriptIndex++];
+                showTypingThen(() => addMessage(reply, 'ai'));
+            } else if (currentAvatar === "22") {
+                showTypingThen(() => addMessage("那年我一边收拾毕业后的新生活，一边逼着自己更快进入职场节奏。你如果想问那个暑假，我可以继续跟你细说。", 'ai'));
+            } else if (aiScript[scriptIndex]) {
+                const reply = aiScript[scriptIndex++];
+                showTypingThen(() => addMessage(reply, 'ai'));
             } else {
-                addMessage("由于语料限制，18岁的我已经聊完啦。去补充更多记录给我吧。", 'ai');
+                showTypingThen(() => addMessage("由于语料限制，18岁的我已经聊完啦。去补充更多记录给我吧。", 'ai'));
             }
         }, 800);
     }

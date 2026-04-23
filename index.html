@@ -26,7 +26,7 @@
             
             <!-- 微信扫码视图 -->
             <div id="login-wechat" class="login-form-view" style="display:none; text-align:center;">
-                <p>请使用微信扫一扫（点击二维码模拟扫码）</p>
+                <p>请使用微信扫一扫</p>
                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=TimelineMeLoginMockup" alt="Mock QR" class="mock-qr" onclick="doFinalLogin('微信')">
                 <br>
                 <button class="btn-text" onclick="showLoginStep1()">返回其他方式</button>
@@ -113,14 +113,14 @@
                     <div class="chat-sidebar">
                         <h3>选择分身</h3>
                         <div class="avatar-list">
-                            <div class="avatar-item active">
+                            <div class="avatar-item active" data-avatar="18">
                                 <div class="avatar-icon age-18">18岁</div>
                                 <div class="avatar-text">
                                     <h4>18岁的我</h4>
                                     <p>高考前夕的迷茫与热血...</p>
                                 </div>
                             </div>
-                            <div class="avatar-item">
+                            <div class="avatar-item" data-avatar="22">
                                 <div class="avatar-icon age-22">22岁</div>
                                 <div class="avatar-text">
                                     <h4>22岁的我</h4>
