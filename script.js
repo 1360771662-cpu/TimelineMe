@@ -48,6 +48,14 @@ function mockPay(method) {
 // ======= 时间轴数据模块 =======
 let timelineData = [
     {
+        id: 9,
+        date: "2026-04-26 19:30",
+        title: "海鲜丼的治愈时刻",
+        meta: "📍 日料店 · 心情：😋",
+        text: "一碗被甜虾、海胆、鱼生和酱汁认真铺满的海鲜丼，连旁边的小碟都精致得刚刚好。把忙碌暂时放在桌边，认真吃饭，也认真奖励自己。",
+        image: "f2899544bb761259d238e1824fcb0f78.jpg"
+    },
+    {
         id: 7,
         date: "2024-04-10 18:00",
         title: "秋风飒爽的田间记忆",
@@ -141,7 +149,7 @@ function renderTimelineMedia(item) {
     }
 
     if (item.image) {
-        return `<img src="${item.image}" class="timeline-image" alt="${item.title}">`;
+        return `<img src="${item.image}" class="timeline-image" alt="${item.title}" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '<div class=&quot;timeline-image-missing&quot;>图片待补充：${item.image}</div>');">`;
     }
 
     return '';

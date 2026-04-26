@@ -82,6 +82,7 @@ body {
 .timeline-title { font-size: 18px; margin-bottom: 12px; font-weight: 500; }
 .timeline-meta { display: flex; gap: 12px; font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; }
 .timeline-image { width: 100%; border-radius: 12px; max-height: 300px; object-fit: cover; }
+.timeline-image-missing { width: 100%; min-height: 180px; border-radius: 12px; margin-bottom: 15px; border: 1px dashed var(--border); background: #f8fbf8; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 14px; }
 .timeline-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 15px; }
 .timeline-gallery-image { width: 100%; height: 180px; object-fit: cover; border-radius: 12px; display: block; }
 .timeline-text { font-size: 14px; line-height: 1.6; color: var(--text-secondary); background: #fcfcfc; padding: 12px; border-radius: 8px; margin-bottom: 15px; border-left: 3px solid var(--accent); }
